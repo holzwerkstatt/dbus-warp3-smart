@@ -1,0 +1,5 @@
+#!/bin/sh
+# Venus OS / daemontools runs this in a tight supervise loop.
+# `exec 2>&1` merges stderr into stdout so multilog catches everything.
+exec 2>&1
+exec /usr/bin/python3 /data/dbus-warp3-smart/dbus-warp3-smart.py

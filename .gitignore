@@ -1,0 +1,15 @@
+# personal settings and runtime state - never commit these
+config.ini
+state.json
+state.json.bak
+state.json.tmp
+current.log
+
+# daemontools runtime files
+service/supervise/
+service/log/supervise/
+service/log/main/
+
+__pycache__/
+*.pyc
+.DS_Store

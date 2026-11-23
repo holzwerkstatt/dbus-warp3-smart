@@ -1,0 +1,4 @@
+#!/bin/sh
+# Send service stdout/stderr through multilog with rotation:
+#   - keep up to 5 rotated files of 100 KiB each in ./main/
+exec multilog t s100000 n5 ./main
