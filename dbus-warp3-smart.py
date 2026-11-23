@@ -897,7 +897,13 @@ class Warp3Service:
         product_name = identity.get("display_type") or "WARP3 Charger"
         self._default_name = identity.get("display_name") or product_name
 
-        d = self.v.VeDbusService(f"com.victronenergy.evcharger.warp3_{uid}", register=False)
+        service_name = f"com.victronenergy.evcharger.warp3_{uid}"
+        try:
+            d = self.v.VeDbusService(service_name, register=False)
+        except TypeError:
+            # velib_python of older Venus OS versions: no "register" argument,
+            # the service is registered right away
+            d = self.v.VeDbusService(service_name)
         d.add_path("/Mgmt/ProcessName", os.path.basename(__file__))
         d.add_path("/Mgmt/ProcessVersion", f"{VERSION} on Python {platform.python_version()}")
         d.add_path("/Mgmt/Connection", f"WARP {cfg.protocol.upper()} {cfg.host}")
@@ -947,7 +953,8 @@ class Warp3Service:
             d.add_path(path, initial, gettextcallback=text, writeable=True,
                        onchangecallback=self._on_write)
 
-        d.register()
+        if hasattr(d, "register"):
+            d.register()
         self._dbus = d
         log.info("Registered com.victronenergy.evcharger.warp3_%s as device instance %d",
                  uid, instance)
