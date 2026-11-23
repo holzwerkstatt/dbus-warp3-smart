@@ -153,6 +153,18 @@ gespeichert. Nachträglich korrigieren lassen sie sich nicht.
   der Versionen 2.9 und 2.10.
 * Keine zusätzlichen Python-Pakete.
 
+Im Betrieb getestet ist bisher genau eine Anlage:
+
+| Gerät | Version |
+|---|---|
+| Cerbo GX | Venus OS 3.85 |
+| WARP3 Charger Smart 22 kW | Firmware 2.13.6 |
+
+Wallbox auf der Netzseite, PV-Überschussladen und Eco aktiv, ohne Anmeldung,
+über HTTP. Alles andere (WARP3 Pro mit Zähler, HTTPS, Anmeldung, Wallbox am
+Wechselrichter-Ausgang, andere Versionen) ist nur gegen eine nachgebildete
+Wallbox geprüft.
+
 ## Installation
 
 Mit der Installation bestätigst du, den Abschnitt „Nutzung auf eigene Gefahr"
