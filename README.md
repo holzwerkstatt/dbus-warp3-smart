@@ -172,8 +172,11 @@ oben gelesen zu haben.
 
 1. Am GX-Gerät unter Einstellungen → Allgemein die Zugriffsebene auf
    „Superuser" stellen, ein Root-Passwort setzen und „SSH on LAN" aktivieren.
-2. Den Projektordner als `/data/dbus-warp3-smart` auf das GX-Gerät kopieren,
-   zum Beispiel vom eigenen Rechner aus:
+2. Das Projekt auf den eigenen Rechner holen (auf GitHub über „Code" →
+   „Download ZIP" und entpacken, oder mit `git clone`). Der Ordner muss
+   `dbus-warp3-smart` heißen; ein entpacktes ZIP heißt `dbus-warp3-smart-main`
+   und wird umbenannt. Dann aus dem Verzeichnis darüber als
+   `/data/dbus-warp3-smart` auf das GX-Gerät kopieren:
 
    ```sh
    scp -O -r dbus-warp3-smart root@<ip-des-gx>:/data/
