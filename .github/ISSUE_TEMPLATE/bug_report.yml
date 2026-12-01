@@ -1,0 +1,76 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie beschrieben. / Something does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Keine persönlichen Daten melden. / Do not post personal data.**
+        > Issues sind öffentlich und werden von Suchmaschinen erfasst. Entferne vor dem Absenden aus Text, Logs und Screenshots: / Issues are public and indexed by search engines. Before submitting, remove from text, logs and screenshots:
+        > - Seriennummern von Wallbox und Victron-Geräten / serial numbers of the charger and Victron devices
+        > - VRM-Portal-ID / VRM portal ID
+        > - Benutzer und Passwort aus `config.ini` / user and password from `config.ini`
+        > - öffentliche IP-Adressen und Hostnamen / public IP addresses and host names
+        >
+        > Bei `config.ini` bitte `Username` und `Password` vor dem Einfügen löschen. / When posting `config.ini`, delete `Username` and `Password` first.
+
+        Dies ist ein privates Projekt ohne Anspruch auf Support (siehe README). /
+        This is a personal project without any claim to support (see README).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vor dem Absenden / Before submitting
+      options:
+        - label: Ich habe die README einschließlich „Fehlerbehebung“ gelesen. / I have read the README including troubleshooting.
+          required: true
+        - label: Ich habe alle persönlichen Daten (siehe oben) entfernt. / I have removed all personal data (see above).
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Treiberversion / Driver version
+      placeholder: "2.0.1"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: GX-Gerät und Venus-OS-Version / GX device and Venus OS version
+      placeholder: "Cerbo GX, Venus OS v3.70"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Wallbox
+      description: "Variante (Smart/Pro, 11/22 kW), Firmware-Version. / Variant (Smart/Pro, 11/22 kW), firmware version."
+      placeholder: "WARP3 Charger Smart 22 kW, Firmware 2.9.0"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was passiert? / What happens?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hast du erwartet? / What did you expect?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen / Steps to reproduce
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug-Log
+      description: |
+        In `config.ini` `LogLevel = DEBUG` setzen, `./restart.sh` ausführen, Fehler nachstellen, dann: / Set `LogLevel = DEBUG` in `config.ini`, run `./restart.sh`, reproduce the problem, then:
+        ```sh
+        tail -n 200 /service/dbus-warp3-smart/log/main/current | tai64nlocal
+        ```
+
+        **Vorher persönliche Daten entfernen. / Remove personal data first.**
+      render: shell

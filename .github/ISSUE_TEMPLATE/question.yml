@@ -1,0 +1,36 @@
+name: Frage / Question
+description: Frage zur Einrichtung oder Nutzung. / Question about setup or use.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Keine persönlichen Daten melden. / Do not post personal data.**
+        > Issues sind öffentlich und werden von Suchmaschinen erfasst. Entferne vor dem Absenden aus Text, Logs und Screenshots: / Issues are public and indexed by search engines. Before submitting, remove from text, logs and screenshots:
+        > - Seriennummern von Wallbox und Victron-Geräten / serial numbers of the charger and Victron devices
+        > - VRM-Portal-ID / VRM portal ID
+        > - Benutzer und Passwort aus `config.ini` / user and password from `config.ini`
+        > - öffentliche IP-Adressen und Hostnamen / public IP addresses and host names
+        >
+        > Bei `config.ini` bitte `Username` und `Password` vor dem Einfügen löschen. / When posting `config.ini`, delete `Username` and `Password` first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vor dem Absenden / Before submitting
+      options:
+        - label: Ich habe die README gelesen. / I have read the README.
+          required: true
+        - label: Ich habe alle persönlichen Daten entfernt. / I have removed all personal data.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Treiberversion / Driver version
+      placeholder: "2.0.1"
+  - type: textarea
+    id: question
+    attributes:
+      label: Frage / Question
+    validations:
+      required: true
