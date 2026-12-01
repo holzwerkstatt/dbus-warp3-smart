@@ -54,7 +54,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Optional
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 
@@ -133,6 +133,10 @@ MV_ENERGY_IMPORT = 209
 MV_ENERGY_IMEX = 213
 
 MIN_CURRENT_A = 6.0
+
+# evse/low_level_state.uptime wraps at 2^32 ms; between two polls it moves on
+# by far less than this, even across a short network outage
+UPTIME_WRAP_TOLERANCE_MS = 10 * 60 * 1000
 
 
 # -----------------------------------------------------------------------------
@@ -842,6 +846,11 @@ class Warp3Service:
         self._volt_source = (None, None)
         self._meter_start: Optional[float] = None
         self._meter_warned = False
+        # The lifetime counter only ever rises (VRM diffs it). In meter mode it
+        # advances by what the wallbox meter advanced; this is the meter
+        # reading it was last compared with.
+        self._meter_last_wh: Optional[float] = _finite(st.get("meter_last_wh"))
+        self._estimated_since_meter = False
         self._logged_modes: Optional[tuple] = None
 
         identity = st.get("identity")
@@ -1318,7 +1327,11 @@ class Warp3Service:
         uptime = ll.get("uptime")
         if not isinstance(uptime, int):
             return
-        rebooted = self._last_uptime is not None and uptime + 5000 < self._last_uptime
+        # uptime is a 32 bit millisecond counter: it wraps after 49.7 days.
+        # A wrap moves it on by a few seconds modulo 2^32, a restart does not.
+        rebooted = (self._last_uptime is not None
+                    and uptime + 5000 < self._last_uptime
+                    and (uptime - self._last_uptime) % (1 << 32) > UPTIME_WRAP_TOLERANCE_MS)
         self._last_uptime = uptime
         if not rebooted:
             return
@@ -1394,8 +1407,8 @@ class Warp3Service:
         if energy is None:
             energy = val.get(MV_ENERGY_IMEX)
         if energy is not None:
-            self._lifetime_wh = max(self._lifetime_wh, energy * 1000.0)
-            d["/Ac/Energy/Forward"] = round(energy, 3)
+            self._advance_lifetime_from_meter(energy * 1000.0)
+            d["/Ac/Energy/Forward"] = round(self._lifetime_wh / 1000.0, 3)
             start = self._meter_start
             if start is not None and energy >= start:
                 self._session_wh = (energy - start) * 1000.0
@@ -1404,12 +1417,39 @@ class Warp3Service:
             self._integrate(time.monotonic(), total)
         return True
 
+    def _advance_lifetime_from_meter(self, meter_wh: float) -> None:
+        """Move the lifetime counter on by what the wallbox meter moved on.
+
+        The counter is never set to the meter reading itself: after a
+        retrofit, a meter swap or a meter that was missing for a while, the
+        reading can be below what the driver already counted, and a falling
+        counter breaks the VRM statistics.
+        """
+        last = self._meter_last_wh
+        if last is None:
+            # first reading: a meter that already counted more than the
+            # driver did lifts the counter, a lower one is just the new base
+            self._lifetime_wh = max(self._lifetime_wh, meter_wh)
+        elif meter_wh < last - 1.0:
+            # meter swapped or reset: new base, nothing added
+            pass
+        elif self._estimated_since_meter:
+            # the estimate covered the gap; counting the meter difference as
+            # well would count that energy twice
+            pass
+        else:
+            self._lifetime_wh += max(0.0, meter_wh - last)
+        self._meter_last_wh = meter_wh
+        self._estimated_since_meter = False
+
     # -- power: estimate -------------------------------------------------------
     def _update_estimated(self, now: float, charging: bool, i_sig: float, phases: int) -> None:
         self._bind_system_items()
         volts = self._voltages()
         cons = self._consumption()
         power = self.estimator.update(now, charging, i_sig, phases, volts, cons)
+        if self._meter_last_wh is not None:
+            self._estimated_since_meter = True
         d = self._dbus
         total = sum(power)
         currents = [power[n] / volts[n] if volts[n] else 0.0 for n in range(3)]
@@ -1447,6 +1487,7 @@ class Warp3Service:
         st["session"] = {"id": self._session_id, "energy_wh": round(self._session_wh, 1),
                          "time_s": self._session_time}
         st["estimator"] = self.estimator.export()
+        st["meter_last_wh"] = self._meter_last_wh
         self.store.save(force=force)
 
     def shutdown(self) -> None:

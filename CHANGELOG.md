@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.0.1
+
+* Der Gesamtzähler läuft nicht mehr rückwärts. Bisher sprang er im Zählerbetrieb auf den Zählerstand der Wallbox; nach dem Nachrüsten oder Tauschen eines Zählers oder einem zeitweisen Ausfall der Zählerwerte konnte er dadurch fallen, was die VRM-Statistik verfälscht. Jetzt zählt er um das weiter, was der Zähler der Wallbox weiterzählt, und eine Lücke, die die Schätzung überbrückt hat, wird nicht doppelt gezählt.
+* Der Überlauf der Wallbox-Laufzeit nach 49,7 Tagen gilt nicht mehr als Neustart der Wallbox.
+* README: geprüft, dass Venus OS die gemeldete Wallbox-Leistung nicht in den Verbrauch einrechnet, aus dem die Lernfunktion schätzt.
+
 ## 2.0.0
 
 Neu geschrieben. Nutzung auf eigene Gefahr, siehe README.

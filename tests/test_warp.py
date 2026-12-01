@@ -489,6 +489,65 @@ svc2.poller._poll_slow()
 svc2.on_snapshot(svc2.poller.poll())
 check("meter values used", d2["/Ac/Power"] == 11040 and d2["/Ac/L2/Power"] == 3680 and d2["/Current"] == 16.1 and d2["/Ac/Energy/Forward"] == 1234.5, (d2["/Ac/Power"], d2["/Ac/Energy/Forward"]))
 
+print("Meter mode: lifetime counter only rises")
+METER_IDS = [1, 2, 3, 13, 17, 21, 39, 48, 57, 74, 209]
+def meter(kwh):
+    BOX["meters/0/values"] = [231, 232, 233, 15.9, 16, 16.1, 3657, 3680, 3703, 11040, kwh]
+    svc2.on_snapshot(svc2.poller.poll())
+    return d2["/Ac/Energy/Forward"]
+seen = [d2["/Ac/Energy/Forward"]]
+seen.append(meter(1240.5))
+check("follows the meter", abs(seen[-1] - 1240.5) < 0.001, seen[-1])
+BOX["meters/0/values"] = []                           # meter delivers nothing for a while
+svc2.on_snapshot(svc2.poller.poll())
+svc2._last_power_ts -= 200; svc2.on_snapshot(svc2.poller.poll())
+during_gap = d2["/Ac/Energy/Forward"]
+check("estimate covers the gap", during_gap > 1240.5 + 0.5, during_gap)
+seen.append(during_gap)
+seen.append(meter(1250.5))
+check("meter back: gap not counted twice", abs(seen[-1] - during_gap) < 0.001, (during_gap, seen[-1]))
+seen.append(meter(1252.5))
+check("then follows the meter again", abs(seen[-1] - during_gap - 2.0) < 0.001, seen[-1])
+seen.append(meter(3.0))                               # meter swapped / reset
+check("new meter with a lower reading: counter does not fall", abs(seen[-1] - seen[-2]) < 0.001, seen[-1])
+seen.append(meter(4.0))
+check("and moves on with the new meter", abs(seen[-1] - seen[-2] - 1.0) < 0.001, seen[-1])
+check("never falls", all(b >= a for a, b in zip(seen, seen[1:])), seen)
+svc2._persist(force=True)
+check("meter reading persisted", json.load(open(os.path.join(tmp, "state.json")))["meter_last_wh"] == 4000.0)
+
+print("Retrofit: meter reading below what the estimate counted")
+store4 = warp.StateStore(os.path.join(tempfile.mkdtemp(), "state.json"))
+store4.data.update(identity=store2.data["identity"], lifetime_energy_wh=500000.0)
+svc4 = warp.Warp3Service(cfg, store4, FakeVenus())
+svc4.poller._poll_slow()
+BOX["meters/0/values"] = [231, 232, 233, 15.9, 16, 16.1, 3657, 3680, 3703, 11040, 3.0]
+svc4.on_snapshot(svc4.poller.poll())
+check("stays at 500 kWh, not 3 kWh", svc4._dbus["/Ac/Energy/Forward"] == 500.0, svc4._dbus["/Ac/Energy/Forward"])
+BOX["meters/0/values"] = [231, 232, 233, 15.9, 16, 16.1, 3657, 3680, 3703, 11040, 5.5]
+svc4.on_snapshot(svc4.poller.poll())
+check("adds what the meter adds", svc4._dbus["/Ac/Energy/Forward"] == 502.5, svc4._dbus["/Ac/Energy/Forward"])
+BOX["meters/0/value_ids"] = []
+BOX["meters/0/values"] = []
+svc2.poller._poll_slow()
+
+print("Uptime wraps after 49.7 days: no restart")
+PUTS.clear()
+svc2._desired_set_current = 6.0
+BOX["evse/slots"] = slots(ext=32000)
+svc2._last_uptime = (1 << 32) - 1500
+BOX["evse/low_level_state"]["uptime"] = 500
+svc2.on_snapshot(svc2.poller.poll())
+svc2.poller._run_commands()
+check("wrap is not a restart", not any(k == "evse/external_current_update" for k, _ in PUTS), PUTS)
+svc2._desired_set_current = 6.0                       # the wallbox reported 32 A meanwhile
+svc2._last_uptime = 5_000_000
+BOX["evse/low_level_state"]["uptime"] = 1000
+svc2.on_snapshot(svc2.poller.poll())
+svc2.poller._run_commands()
+check("a real restart still is", ("evse/external_current_update", {"current": 6000}) in PUTS, PUTS)
+BOX["evse/slots"] = slots()
+
 print("Poller thread end-to-end")
 svc2.poller.start()
 d2.bus_write("/SetCurrent", 12)
