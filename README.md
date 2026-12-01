@@ -10,11 +10,17 @@ Gebaut für die **WARP3 Smart** (ohne eingebauten Zähler). Eine Pro oder eine
 Smart mit nachgerüstetem Zähler wird erkannt; dann werden deren Messwerte
 verwendet.
 
+*[Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Nederlands](README.nl.md)*
+
+Die englische, französische und niederländische Fassung sind KI-generierte
+Übersetzungen dieser Dokumentation; im Zweifel gilt die deutsche.
+
 > **English summary.** Venus OS driver that exposes a Tinkerforge WARP3 Charger
 > as a native Victron EV charger. Private, unofficial project. **Use entirely
 > at your own risk** - see the notice below; it applies in full regardless of
-> language. Documentation is in German; code comments and `config.sample.ini`
-> are in English.
+> language. Full documentation: [English](README.en.md),
+> [Français](README.fr.md), [Nederlands](README.nl.md) (AI-generated
+> translations).
 
 ---
 
