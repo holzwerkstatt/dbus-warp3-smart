@@ -1,5 +1,7 @@
 # dbus-warp3-smart
 
+*[Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Nederlands](README.nl.md)*
+
 Treiber für Victron Venus OS (Cerbo GX, Ekrano GX u. a.), der eine
 **Tinkerforge WARP3 Wallbox** so in das GX-Gerät einbindet, wie es die
 Victron-eigene Wallbox tut: als `com.victronenergy.evcharger` mit Anzeige und
@@ -9,8 +11,6 @@ Node-RED.
 Gebaut für die **WARP3 Smart** (ohne eingebauten Zähler). Eine Pro oder eine
 Smart mit nachgerüstetem Zähler wird erkannt; dann werden deren Messwerte
 verwendet.
-
-*[Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Nederlands](README.nl.md)*
 
 Die englische, französische und niederländische Fassung sind KI-generierte
 Übersetzungen dieser Dokumentation; im Zweifel gilt die deutsche.
