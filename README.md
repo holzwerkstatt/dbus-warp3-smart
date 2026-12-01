@@ -146,6 +146,11 @@ Formel; `VehicleMaxCurrent` und `VehiclePhases` helfen dann.
 Die Schätzwerte werden wie Messwerte an VRM übertragen und dort dauerhaft
 gespeichert. Nachträglich korrigieren lassen sie sich nicht.
 
+Der Gesamtzähler (`/Ac/Energy/Forward`) steigt nur. VRM bildet seine
+Statistik aus den Differenzen dieses Zählers. Kommt ein Zähler dazu, wird er
+getauscht oder liefert er zeitweise nichts, zählt der Treiber vom bisherigen
+Stand aus weiter, statt auf den Zählerstand der Wallbox zu springen.
+
 ## Voraussetzungen
 
 * GX-Gerät mit Venus OS 3.x und Root-Zugang per SSH.
@@ -260,8 +265,16 @@ dessen Oberfläche geändert.
   Wallbox gespeichert. Für Bedienung von Hand ist das unkritisch, für eine
   Automatik mit Änderungen im Sekunden- oder Minutentakt nicht.
 * Die Wallbox wird alle zwei Sekunden per HTTP abgefragt.
-* Nicht geprüft ist, ob Venus OS die gemeldete Wallbox-Leistung an anderer
-  Stelle in den Verbrauch einrechnet. Das könnte die Lernfunktion verfälschen.
+* Die Lernfunktion liest den Verbrauch, den Venus OS berechnet
+  (`/Ac/ConsumptionOnInput` bzw. `…OnOutput` von `com.victronenergy.system`).
+  Laut Quelltext von `dbus-systemcalc-py` (Stand 24. November 2026) entsteht
+  dieser Wert aus Netzzähler, Multi und PV-Wechselrichtern; die vom Treiber
+  gemeldete Wallbox-Leistung fließt nicht ein. Die Schätzung kann sich also
+  nicht selbst verstärken. Ändert Victron das, muss das neu geprüft werden.
+* Am AC-Eingang braucht die Lernfunktion, dass das GX-Gerät Verbraucher am
+  AC-Eingang berücksichtigt (Einstellung
+  `/Settings/SystemSetup/HasAcInLoads`). Ist sie aus, gibt es keinen Verbrauch auf der
+  Eingangsseite, und der Treiber rechnet mit der einfachen Formel.
 
 ## Tests
 
