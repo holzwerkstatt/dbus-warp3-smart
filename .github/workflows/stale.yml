@@ -1,0 +1,35 @@
+name: Close unanswered issues
+
+# Only issues labelled "needs-info" (waiting for the reporter) are touched.
+# Confirmed bugs, questions and suggestions are never closed automatically.
+
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          only-labels: needs-info
+          days-before-stale: 21
+          days-before-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          stale-issue-message: >
+            Seit drei Wochen keine Rückmeldung. Ohne neue Angaben wird dieses Issue
+            in einer Woche geschlossen. /
+            No reply for three weeks. Without new information this issue will be
+            closed in one week.
+          close-issue-message: >
+            Geschlossen mangels Rückmeldung. Mit den fehlenden Angaben kann es
+            jederzeit wieder geöffnet werden. /
+            Closed for lack of a reply. It can be reopened at any time with the
+            missing information.

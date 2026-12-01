@@ -1,0 +1,36 @@
+name: Vorschlag / Feature request
+description: Idee für eine neue Funktion. / Idea for a new feature.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Keine persönlichen Daten melden. / Do not post personal data.**
+        > Issues sind öffentlich und werden von Suchmaschinen erfasst. Entferne vor dem Absenden aus Text, Logs und Screenshots: / Issues are public and indexed by search engines. Before submitting, remove from text, logs and screenshots:
+        > - Seriennummern von Wallbox und Victron-Geräten / serial numbers of the charger and Victron devices
+        > - VRM-Portal-ID / VRM portal ID
+        > - Benutzer und Passwort aus `config.ini` / user and password from `config.ini`
+        > - öffentliche IP-Adressen und Hostnamen / public IP addresses and host names
+        >
+        > Bei `config.ini` bitte `Username` und `Password` vor dem Einfügen löschen. / When posting `config.ini`, delete `Username` and `Password` first.
+
+        Vorschläge werden gelesen, aber nicht zwingend umgesetzt. /
+        Suggestions are read but not necessarily implemented.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vor dem Absenden / Before submitting
+      options:
+        - label: Ich habe alle persönlichen Daten entfernt. / I have removed all personal data.
+          required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Vorschlag / Suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Wofür wird es gebraucht? / What is it needed for?
