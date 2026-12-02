@@ -1,0 +1,3 @@
+# not part of the release archive
+.github export-ignore
+.gitattributes export-ignore
