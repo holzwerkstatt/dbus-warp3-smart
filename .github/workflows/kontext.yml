@@ -1,0 +1,18 @@
+# Kontext der Agenten: AGENTS.md vorhanden und schlank, Abschnitt „Kontext sparen“, schwere Ordner ignoriert.
+name: Kontext
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kontext:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontext der Agenten
+        run: python3 tools/check-kontext.py
